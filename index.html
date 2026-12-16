@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workout Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#14202b;--mut:#5d6b79;--line:#d8dee6;--acc:#2f5bea;--acc-ink:#fff;--up:#16875a;--bad:#c23b3b;--tab:#e1e6ed;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--card:#18212b;--ink:#e8edf2;--mut:#93a1b0;--line:#2a3643;--acc:#6f93ff;--acc-ink:#0b1020;--up:#4cc790;--bad:#ff7b7b;--tab:#202b37}}
+:root[data-theme="dark"]{--bg:#10161d;--card:#18212b;--ink:#e8edf2;--mut:#93a1b0;--line:#2a3643;--acc:#6f93ff;--acc-ink:#0b1020;--up:#4cc790;--bad:#ff7b7b;--tab:#202b37}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Barlow,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0;letter-spacing:.2px}
+h1{font-size:34px;line-height:1.05}
+h2{font-size:22px}
+.sub{color:var(--mut);margin:4px 0 16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--tab);color:var(--ink);border-radius:8px;padding:8px 14px;font:600 15px Barlow,sans-serif;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.prog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:var(--up);transition:width .25s}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+.ex.done{opacity:.62}
+.ex.done .nm{text-decoration:line-through}
+.chk{grid-row:1/3;align-self:start;padding-top:2px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.nm{font-weight:600;font-size:17px}
+.sets{color:var(--mut);font-size:14px}
+.wt{display:flex;align-items:center;gap:8px;grid-column:2;flex-wrap:wrap}
+.wt input{width:86px;font:600 20px "Barlow Condensed",sans-serif;text-align:center}
+.step{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--tab);color:var(--ink);font:700 22px Barlow,sans-serif;cursor:pointer}
+.step.plus{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.gain{color:var(--up);font-weight:600;font-size:14px}
+.info{grid-column:2;color:var(--mut);font-size:13px}
+.acts{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+.lnk{border:0;background:none;color:var(--acc);font:600 14px Barlow,sans-serif;padding:6px 4px;cursor:pointer}
+.lnk.bad{color:var(--bad)}
+input,button{font-family:inherit}
+input[type=text],input[type=number]{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:16px;min-width:0}
+.edit{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.edit label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
+.edit .full{grid-column:1/3}
+.btn{border:0;background:var(--acc);color:var(--acc-ink);border-radius:8px;padding:11px 16px;font:600 16px Barlow,sans-serif;cursor:pointer}
+.btn.alt{background:var(--tab);color:var(--ink);border:1px solid var(--line)}
+.add{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:12px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:end}
+.add label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
+.add .btn{grid-column:1/4}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.foot input{flex:1;min-width:140px}
+.empty{color:var(--mut);padding:16px;text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:10px}
+.hist{margin-top:30px}
+.h{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:start}
+.h small{color:var(--mut);display:block}
+.top{display:flex;justify-content:space-between;align-items:start;gap:10px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:480px){.add{grid-template-columns:1fr 1fr}.add label:first-child{grid-column:1/3}.add .btn{grid-column:1/3}}
+</style>
+<meta name="theme-color" content="#2f5bea">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})}</script>
+</head>
+<body>
+<main>
+<div class="top"><div><h1>Workout tracker</h1><p class="sub">Set a default weight, then add weight as you get stronger.</p></div></div>
+<div id="tabs" class="tabs" role="tablist"></div>
+<section id="day"></section>
+<section class="hist"><h2>Finished sessions</h2><div id="hist" style="display:grid;gap:8px;margin-top:10px"></div></section>
+</main>
+<script>
+(function(){
+var K="gymlog-v1";
+var SEED=[
+["Push A",[["Seated dumbbell shoulder press","4 x 6-8"],["Flat barbell or machine press","3 x 6-8"],["Incline dumbbell press","3 x 8-10"],["Lateral raise","4 x 12-15"],["Triceps pushdown","3 x 10-12"],["Overhead triceps extension","2 x 12"]]],
+["Pull A",[["Pull-up or lat pulldown","4 x 6-10"],["Barbell or chest-supported row","4 x 8"],["Seated cable row","3 x 10"],["Face pull","3 x 15"],["EZ-bar curl","3 x 8-10"],["Hammer curl","2 x 12"],["Lateral raise finisher","2 x 15-20"]]],
+["Legs A",[["Squat or leg press","4 x 6-8"],["Romanian deadlift","3 x 8-10"],["Walking lunge","3 x 10 each leg"],["Leg curl","3 x 12"],["Standing calf raise","4 x 12-15"],["Plank","3 x 45 s"]]],
+["Push B",[["Machine or Arnold press","3 x 10-12"],["Lateral raise","5 x 15-20"],["Incline machine or dumbbell press","3 x 10"],["Cable fly or pec deck","3 x 12-15"],["Rear delt fly","3 x 15"],["Rope pushdown","3 x 12"]]],
+["Pull B",[["Wide-grip pulldown","4 x 10-12"],["One-arm dumbbell row","3 x 10-12"],["Straight-arm pulldown","3 x 12-15"],["Rear delt cable fly","3 x 15"],["Incline dumbbell curl","3 x 10-12"],["Cable curl","2 x 15"],["Lateral raise finisher","2 x 15-20"]]],
+["Legs B",[["Hack or goblet squat","3 x 10-12"],["Hip thrust","3 x 10"],["Bulgarian split squat","3 x 10 each leg"],["Leg extension","3 x 15"],["Seated calf raise","3 x 15"],["Hanging knee raise","3 x 12-15"]]]
+];
+function uid(){return Math.random().toString(36).slice(2,9)}
+function mk(n,s,d,st){d=+d||0;return{id:uid(),name:n,sets:s,def:d,cur:d,step:st||2.5,done:false}}
+function seed(){return{active:null,history:[],days:SEED.map(function(d){return{id:uid(),name:d[0],ex:d[1].map(function(e){return mk(e[0],e[1],0,2.5)})}})}}
+function load(){try{var r=localStorage.getItem(K);if(r){var o=JSON.parse(r);if(o&&o.days&&o.days.length)return o}}catch(e){}return seed()}
+var S=load();if(!S.active||!S.days.some(function(d){return d.id===S.active}))S.active=S.days[0].id;
+var ui={edit:null,confirm:null,confirmDay:false};
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmt(n){return (Math.round(n*100)/100).toString()}
+function day(){return S.days.find(function(d){return d.id===S.active})}
+function find(id){var d=day();return d.ex.find(function(e){return e.id===id})}
+function best(name){var b=0;S.history.forEach(function(h){h.items.forEach(function(i){if(i.name===name&&i.w>b)b=i.w})});return b}
+
+function render(){
+ var t=S.days.map(function(d){return '<button class="tab" role="tab" aria-selected="'+(d.id===S.active)+'" data-act="tab" data-id="'+d.id+'">'+esc(d.name)+'</button>'}).join("");
+ document.getElementById("tabs").innerHTML=t;
+ var d=day(),n=d.ex.length,done=d.ex.filter(function(e){return e.done}).length;
+ var h='<div class="bar"><h2>'+esc(d.name)+'</h2><span class="sub" style="margin:0">'+done+' of '+n+' done</span></div>';
+ h+='<div class="prog"><i style="width:'+(n?done/n*100:0)+'%"></i></div>';
+ if(!n)h+='<div class="empty">No exercises yet. Add your first one below.</div>';
+ else h+='<ul>'+d.ex.map(exHTML).join("")+'</ul>';
+ h+='<form class="add" data-form="add"><label>Exercise<input type="text" name="name" required placeholder="e.g. Cable crossover"></label><label>Sets x reps<input type="text" name="sets" placeholder="3 x 10"></label><label>Default kg<input type="number" name="def" min="0" step="0.5" placeholder="0"></label><button class="btn" type="submit">Add exercise</button></form>';
+ h+='<div class="foot"><button class="btn" data-act="finish"'+(done?'':' disabled style="opacity:.5"')+'>Finish session</button><button class="btn alt" data-act="clear">Clear ticks</button></div>';
+ h+='<form class="foot" data-form="day"><input type="text" name="name" placeholder="New day name, e.g. Arms"><button class="btn alt" type="submit">Add day</button><button class="lnk bad" type="button" data-act="delday">'+(ui.confirmDay?"Tap again to delete this day":"Delete this day")+'</button></form>';
+ document.getElementById("day").innerHTML=h;
+ var hs=S.history.slice().reverse().slice(0,20);
+ document.getElementById("hist").innerHTML=hs.length?hs.map(function(x){return '<div class="h"><div><b>'+esc(x.day)+'</b> <small>'+esc(x.date)+'</small><small>'+x.items.map(function(i){return esc(i.name)+(i.w?' '+fmt(i.w)+' kg':'')}).join(", ")+'</small></div><button class="lnk bad" data-act="delhist" data-id="'+x.id+'">Delete</button></div>'}).join(""):'<div class="empty">Finish a session to see it here.</div>';
+}
+function exHTML(e){
+ var diff=e.cur-e.def,b=best(e.name);
+ var s='<li class="ex'+(e.done?' done':'')+'"><label class="chk"><input type="checkbox" data-act="done" data-id="'+e.id+'"'+(e.done?' checked':'')+' aria-label="Mark done"></label>';
+ s+='<div><div class="nm">'+esc(e.name)+'</div><div class="sets">'+esc(e.sets||"")+'</div></div>';
+ s+='<div class="wt"><button class="step" data-act="dec" data-id="'+e.id+'" aria-label="Decrease weight">−</button><input type="number" min="0" step="0.5" value="'+fmt(e.cur)+'" data-act="set" data-id="'+e.id+'" aria-label="Current weight in kg"><span>kg</span><button class="step plus" data-act="inc" data-id="'+e.id+'" aria-label="Increase weight">+</button>'+(diff>0?'<span class="gain">+'+fmt(diff)+' kg vs default</span>':'')+'</div>';
+ s+='<div class="info">Default '+fmt(e.def)+' kg · Step '+fmt(e.step)+' kg'+(b?' · Best logged '+fmt(b)+' kg':'')+'</div>';
+ s+='<div class="acts"><button class="lnk" data-act="reset" data-id="'+e.id+'">Reset to default</button><button class="lnk" data-act="mkdef" data-id="'+e.id+'">Save current as default</button><button class="lnk" data-act="edit" data-id="'+e.id+'">'+(ui.edit===e.id?"Close":"Edit")+'</button><button class="lnk bad" data-act="del" data-id="'+e.id+'">'+(ui.confirm===e.id?"Tap again to delete":"Delete")+'</button></div>';
+ if(ui.edit===e.id)s+='<form class="edit" data-form="edit" data-id="'+e.id+'"><label class="full">Name<input type="text" name="name" value="'+esc(e.name)+'" required></label><label>Sets x reps<input type="text" name="sets" value="'+esc(e.sets||"")+'"></label><label>Default kg<input type="number" name="def" min="0" step="0.5" value="'+fmt(e.def)+'"></label><label>Increase by (kg)<input type="number" name="step" min="0.25" step="0.25" value="'+fmt(e.step)+'"></label><button class="btn full" type="submit">Save changes</button></form>';
+ return s+'</li>';
+}
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("[data-act]");if(!b||b.tagName==="INPUT")return;
+ var a=b.dataset.act,id=b.dataset.id,e;
+ if(a!=="del")ui.confirm=null;if(a!=="delday")ui.confirmDay=false;
+ if(a==="tab"){S.active=id;ui.edit=null}
+ else if(a==="inc"){e=find(id);e.cur=Math.round((e.cur+e.step)*100)/100}
+ else if(a==="dec"){e=find(id);e.cur=Math.max(0,Math.round((e.cur-e.step)*100)/100)}
+ else if(a==="reset"){e=find(id);e.cur=e.def}
+ else if(a==="mkdef"){e=find(id);e.def=e.cur}
+ else if(a==="edit"){ui.edit=ui.edit===id?null:id}
+ else if(a==="del"){if(ui.confirm===id){var d=day();d.ex=d.ex.filter(function(x){return x.id!==id});ui.confirm=null}else ui.confirm=id}
+ else if(a==="clear"){day().ex.forEach(function(x){x.done=false})}
+ else if(a==="finish"){var dd=day(),items=dd.ex.filter(function(x){return x.done}).map(function(x){return{name:x.name,w:x.cur}});if(!items.length)return;S.history.push({id:uid(),day:dd.name,date:new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}),items:items});dd.ex.forEach(function(x){x.done=false})}
+ else if(a==="delhist"){S.history=S.history.filter(function(x){return x.id!==id})}
+ else if(a==="delday"){if(S.days.length<2){return}if(ui.confirmDay){S.days=S.days.filter(function(x){return x.id!==S.active});S.active=S.days[0].id;ui.confirmDay=false}else ui.confirmDay=true}
+ else return;
+ save();render();
+});
+document.addEventListener("change",function(ev){
+ var t=ev.target,a=t.dataset&&t.dataset.act;
+ if(a==="done"){find(t.dataset.id).done=t.checked}
+ else if(a==="set"){var v=parseFloat(t.value);find(t.dataset.id).cur=isNaN(v)||v<0?0:v}
+ else return;
+ save();render();
+});
+document.addEventListener("submit",function(ev){
+ ev.preventDefault();var f=ev.target,k=f.dataset.form,v=function(n){return f.elements[n].value.trim()};
+ if(k==="add"){day().ex.push(mk(v("name"),v("sets"),v("def"),2.5))}
+ else if(k==="day"){if(!v("name"))return;var nd={id:uid(),name:v("name"),ex:[]};S.days.push(nd);S.active=nd.id}
+ else if(k==="edit"){var e=find(f.dataset.id);e.name=v("name");e.sets=v("sets");var nd2=parseFloat(v("def"));e.def=isNaN(nd2)?0:nd2;var st=parseFloat(v("step"));e.step=isNaN(st)||st<=0?2.5:st;ui.edit=null}
+ else return;
+ save();render();
+});
+render();
+})();
+</script>
+</body>
+</html>
